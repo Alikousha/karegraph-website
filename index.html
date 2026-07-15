@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karegraph | Ali Kousha</title>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-glow: rgba(212, 175, 55, 0.4);
+            --gold-dark: #aa8416;
+            --black: #050505;
+            --dark-gray: #121212;
+            --card-bg: rgba(18, 18, 18, 0.65);
+            --glass-border: rgba(212, 175, 55, 0.2);
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--black);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Smooth Scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--black);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--gold-dark);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gold);
+        }
+
+        /* Cinematic Loading Screen */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--black);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+        .loader-logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 0.5rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            position: relative;
+        }
+        .loader-logo span {
+            color: var(--gold);
+            text-shadow: 0 0 15px var(--gold-glow);
+        }
+        .loader-bar-container {
+            width: 250px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+        .loader-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--gold);
+            box-shadow: 0 0 10px var(--gold);
+            transition: width 0.1s linear;
+        }
+        .loader-text {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 0.2rem;
+            text-transform: uppercase;
+        }
+
+        /* Canvas Background Setup */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+        }
+        #animation-canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .overlay-vignette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 30%, rgba(0,0,0,0.7) 100%),
+                        linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, transparent 15%, transparent 85%, rgba(0,0,0,0.8) 100%);
+            pointer-events: none;
+        }
+
+        /* Fixed Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 25px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+            transition: all 0.4s ease;
+        }
+        nav.scrolled {
+            padding: 15px 50px;
+            background: rgba(5, 5, 5, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 0.2rem;
+            text-transform: uppercase;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+        .logo span {
+            color: var(--gold);
+        }
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.1rem;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 5px 0;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--gold);
+            box-shadow: 0 0 8px var(--gold);
+            transition: width 0.3s ease;
+        }
+        .nav-links a:hover::after, .nav-links a.active::after {
+            width: 100%;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--text-main);
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+        .menu-btn {
+            display: none;
+            cursor: pointer;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .menu-btn div {
+            width: 25px;
+            height: 2px;
+            background-color: var(--text-main);
+            transition: 0.3s;
+        }
+
+        /* Main Scrollable Content Layout */
+        main {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+        }
+
+        section {
+            min-height: 100vh;
+            width: 100%;
+            padding: 100px 10%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        /* Glassmorphism Panel Universal Styling */
+        .glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), border 0.4s ease, box-shadow 0.4s ease;
+        }
+        .glass-panel:hover {
+            border-color: rgba(212, 175, 55, 0.4);
+            box-shadow: 0 25px 60px rgba(212, 175, 55, 0.1);
+        }
+
+        /* Scroll Animation States */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Typography */
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: 0.3rem;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+            position: relative;
+            display: inline-block;
+            padding-left: 15px;
+            border-left: 4px solid var(--gold);
+        }
+        .section-title span {
+            color: var(--gold);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.15rem;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary {
+            background: var(--gold);
+            color: var(--black);
+            border: 1px solid var(--gold);
+            box-shadow: 0 4px 15px var(--gold-glow);
+        }
+        .btn-primary:hover {
+            background: transparent;
+            color: var(--gold);
+            box-shadow: 0 4px 25px rgba(212, 175, 55, 0.3);
+        }
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid rgba(255,255,255,0.2);
+            margin-left: 15px;
+        }
+        .btn-secondary:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 4px 15px var(--gold-glow);
+        }
+
+        /* 1. Hero Section */
+        #hero {
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 150px;
+        }
+        .hero-badge {
+            background: rgba(212, 175, 55, 0.15);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 6px 16px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.2rem;
+            text-transform: uppercase;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            display: inline-block;
+            box-shadow: 0 0 10px var(--gold-glow);
+        }
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 900;
+            letter-spacing: -0.05rem;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        .hero-title span {
+            color: transparent;
+            -webkit-text-stroke: 1px #fff;
+        }
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: var(--gold);
+            font-weight: 400;
+            letter-spacing: 0.1rem;
+            margin-bottom: 35px;
+            max-width: 600px;
+        }
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            letter-spacing: 0.15rem;
+            text-transform: uppercase;
+        }
+        .scroll-mouse {
+            width: 22px;
+            height: 36px;
+            border: 2px solid var(--text-muted);
+            border-radius: 12px;
+            position: relative;
+        }
+        .scroll-wheel {
+            width: 4px;
+            height: 8px;
+            background: var(--gold);
+            border-radius: 2px;
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: scroll-anim 1.5s infinite;
+        }
+        @keyframes scroll-anim {
+            0% { opacity: 1; top: 6px; }
+            100% { opacity: 0; top: 18px; }
+        }
+
+        /* 2. Stats Section */
+        #stats {
+            justify-content: center;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            width: 100%;
+        }
+        .stat-card {
+            text-align: center;
+            padding: 50px 20px;
+        }
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--gold);
+            margin-bottom: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 0.15rem;
+            text-transform: uppercase;
+        }
+
+        /* 3. Services Section */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        .service-card h3 {
+            font-size: 1.3rem;
+            color: var(--text-main);
+            margin-bottom: 15px;
+            letter-spacing: 0.05rem;
+        }
+        .service-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .service-icon {
+            font-size: 2.5rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        /* 4. Features Section */
+        .features-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+        .feature-item {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        .feature-bullet {
+            width: 12px;
+            height: 12px;
+            background: var(--gold);
+            box-shadow: 0 0 10px var(--gold);
+            border-radius: 50%;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+        .feature-info h4 {
+            font-size: 1.15rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05rem;
+        }
+        .feature-info p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* 5. About Section */
+        #about .glass-panel {
+            max-width: 800px;
+        }
+        .about-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+        .about-text strong {
+            color: var(--text-main);
+        }
+
+        /* 6. Showcase Gallery Section */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .gallery-item {
+            position: relative;
+            height: 250px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .gallery-item-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+            transition: transform 0.5s ease;
+        }
+        .gallery-item:hover .gallery-item-bg {
+            transform: scale(1.05);
+        }
+        .gallery-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 25px;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            z-index: 2;
+        }
+        .gallery-tag {
+            font-size: 0.65rem;
+            color: var(--gold);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1rem;
+            margin-bottom: 5px;
+        }
+        .gallery-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* 7. Testimonials Section */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+        .review-card {
+            position: relative;
+        }
+        .review-text {
+            font-style: italic;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .review-author {
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05rem;
+            color: var(--gold);
+        }
+        .review-company {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* 8. CTA Section */
+        #cta {
+            align-items: center;
+            text-align: center;
+        }
+        .cta-panel {
+            max-width: 750px;
+            width: 100%;
+            padding: 60px;
+        }
+        .cta-panel h2 {
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1rem;
+            margin-bottom: 20px;
+        }
+
+        /* 9. Footer Styling */
+        footer {
+            background: #030303;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding: 50px 10%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+        .footer-info p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s ease;
+        }
+        .footer-links a:hover {
+            color: var(--gold);
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .services-grid { grid-template-columns: repeat(2, 1fr); }
+            .features-container { grid-template-columns: 1fr; }
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+            .testimonials-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 20px; }
+            nav.scrolled { padding: 15px 20px; }
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: rgba(5,5,5,0.95);
+                flex-direction: column;
+                padding: 30px;
+                gap: 20px;
+                text-align: center;
+                border-bottom: 1px solid var(--glass-border);
+            }
+            .nav-links.mobile-active { display: flex; }
+            .menu-btn { display: flex; }
+            .hero-title { font-size: 2.8rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .services-grid { grid-template-columns: 1fr; }
+            .gallery-grid { grid-template-columns: 1fr; }
+            section { padding: 80px 5%; }
+            footer { flex-direction: column; gap: 20px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="loader-logo">Karegraph<span>.</span></div>
+        <div class="loader-bar-container">
+            <div class="loader-bar" id="loaderBar"></div>
+        </div>
+        <div class="loader-text" id="loaderText">Initializing Engines</div>
+    </div>
+
+    <div id="canvas-container">
+        <canvas id="animation-canvas"></canvas>
+        <div class="overlay-vignette"></div>
+    </div>
+
+    <nav id="navbar">
+        <a href="#hero" class="logo">Karegraph<span>.</span></a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#hero" class="nav-item active">Home</a></li>
+            <li><a href="#stats" class="nav-item">Metrics</a></li>
+            <li><a href="#services" class="nav-item">Expertise</a></li>
+            <li><a href="#features" class="nav-item">Core</a></li>
+            <li><a href="#about" class="nav-item">About</a></li>
+            <li><a href="#gallery" class="nav-item">Showcase</a></li>
+            <li><a href="#testimonials" class="nav-item">Reviews</a></li>
+            <li><a href="#cta" class="nav-item">Connect</a></li>
+        </ul>
+        <div class="menu-btn" id="menuBtn">
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+    </nav>
+
+    <main>
+        <section id="hero">
+            <div class="hero-badge">Next-Gen Engineering</div>
+            <h1 class="hero-title">Everything About AI<br><span>But In Real!</span></h1>
+            <p class="hero-subtitle">Professional AI agent developer and machine learning architecture engineer crafting modern production solutions.</p>
+            <div>
+                <a href="#cta" class="btn btn-primary">Initialize Brief</a>
+                <a href="#services" class="btn btn-secondary">Explore Stack</a>
+            </div>
+            <div class="scroll-indicator">
+                <span>Scroll Into Reality</span>
+                <div class="scroll-mouse"><div class="scroll-wheel"></div></div>
+            </div>
+        </section>
+
+        <section id="stats">
+            <div class="stats-grid">
+                <div class="stat-card glass-panel reveal">
+                    <div class="stat-number" data-target="24">0</div>
+                    <div class="stat-label">AI Agents Live</div>
+                </div>
+                <div class="stat-card glass-panel reveal">
+                    <div class="stat-number" data-target="99">0</div>
+                    <div class="stat-label">Precision Rate (%)</div>
+                </div>
+                <div class="stat-card glass-panel reveal">
+                    <div class="stat-number" data-target="4">0</div>
+                    <div class="stat-label">Years R&D</div>
+                </div>
+                <div class="stat-card glass-panel reveal">
+                    <div class="stat-number" data-target="15">0</div>
+                    <div class="stat-label">Enterprise Clients</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="services">
+            <h2 class="section-title reveal">Core <span>Expertise</span></h2>
+            <div class="services-grid">
+                <div class="service-card glass-panel reveal">
+                    <div class="service-icon">🤖</div>
+                    <h3>Autonomous AI Agents</h3>
+                    <p>Building resilient, multi-agent frameworks capable of managing complex programmatic decisions and processing recursive execution chains without human overhead.</p>
+                </div>
+                <div class="service-card glass-panel reveal">
+                    <div class="service-icon">🧠</div>
+                    <h3>LLM Optimization</h3>
+                    <p>Fine-tuning pipelines, orchestration design, advanced prompt sequencing, and quantization methodologies to secure minimal lag patterns and lower processing tokens.</p>
+                </div>
+                <div class="service-card glass-panel reveal">
+                    <div class="service-icon">⚡</div>
+                    <h3>Neural Architectures</h3>
+                    <p>Assembling reliable production deployment setups matching rigorous real-world scaling, streaming operations, and structured deep learning data flows.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="features">
+            <h2 class="section-title reveal">Architectural <span>Standards</span></h2>
+            <div class="features-container">
+                <div class="feature-item glass-panel reveal">
+                    <div class="feature-bullet"></div>
+                    <div class="feature-info">
+                        <h4>Reliable Production Systems</h4>
+                        <p>Moving past speculative lab concepts into high-uptime runtime infrastructure capable of processing dynamic enterprise loads predictably.</p>
+                    </div>
+                </div>
+                <div class="feature-item glass-panel reveal">
+                    <div class="feature-bullet"></div>
+                    <div class="feature-info">
+                        <h4>Stateful Vector Pipelines</h4>
+                        <p>Deploying advanced memory architectures using high-dimensional indices to guarantee deterministic content retrieval with minimal latency windows.</p>
+                    </div>
+                </div>
+                <div class="feature-item glass-panel reveal">
+                    <div class="feature-bullet"></div>
+                    <div class="feature-info">
+                        <h4>Rigorous System Auditing</h4>
+                        <p>Implementing continuously monitored verification loops to isolate hallucinations, validate parameters, and maintain operational data guardrails.</p>
+                    </div>
+                </div>
+                <div class="feature-item glass-panel reveal">
+                    <div class="feature-bullet"></div>
+                    <div class="feature-info">
+                        <h4>Secure Context Isolation</h4>
+                        <p>Enforcing absolute standard compliance via clean cryptographic protocols, ensuring deep privacy control over enterprise proprietary models.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about">
+            <h2 class="section-title reveal">The <span>Engineer</span></h2>
+            <div class="glass-panel reveal">
+                <p class="about-text">At <strong>Karegraph</strong>, the approach is fundamentally anchored in moving artificial intelligence out of theoretical sandbox prototypes and dropping them directly into highly stable, optimized production environments.</p>
+                <p class="about-text">As an expert AI Agent Developer and Core ML Infrastructure Specialist, I focus heavily on building automated cognitive agents that operate independently, execute deterministic tasks under volatile loads, and scale effectively alongside existing infrastructure frameworks.</p>
+                <a href="#cta" class="btn btn-primary">Review Methodology</a>
+            </div>
+        </section>
+
+        <section id="gallery">
+            <h2 class="section-title reveal">System <span>Showcase</span></h2>
+            <div class="gallery-grid">
+                <div class="gallery-item reveal">
+                    <div class="gallery-item-bg"></div>
+                    <div class="gallery-content">
+                        <div class="gallery-tag">Agent Architecture</div>
+                        <div class="gallery-title">Project Synapse Mesh</div>
+                    </div>
+                </div>
+                <div class="gallery-item reveal">
+                    <div class="gallery-item-bg"></div>
+                    <div class="gallery-content">
+                        <div class="gallery-tag">Fine-Tuning</div>
+                        <div class="gallery-title">Quantum Token Optimizer</div>
+                    </div>
+                </div>
+                <div class="gallery-item reveal">
+                    <div class="gallery-item-bg"></div>
+                    <div class="gallery-content">
+                        <div class="gallery-tag">Neural Layer</div>
+                        <div class="gallery-title">Vektor DB Matrix</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="testimonials">
+            <h2 class="section-title reveal">Operational <span>Feedback</span></h2>
+            <div class="testimonials-grid">
+                <div class="review-card glass-panel reveal">
+                    <p class="review-text">"Karegraph effectively redesigned our heavy manual workflows into a highly coherent autonomous agent network. The production metrics speak completely for themselves."</p>
+                    <div class="review-author">Director of Infrastructure</div>
+                    <div class="review-company">Synthetix Automation Corp</div>
+                </div>
+                <div class="review-card glass-panel reveal">
+                    <p class="review-text">"Outstanding architectural clarity. Their deep domain experience allowed us to transition complex language parsing pipelines from slow labs directly into lightning production clusters."</p>
+                    <div class="review-author">Lead Systems Engineer</div>
+                    <div class="review-company">AetherLabs Global</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cta">
+            <div class="cta-panel glass-panel reveal">
+                <h2>Deploy Real AI</h2>
+                <p style="color: var(--text-muted); margin-bottom: 30px; line-height: 1.6;">Stop navigating the loop of theoretical artificial intelligence. Let's engineer high-performance deterministic agent solutions tailored explicitly for your live system operations today.</p>
+                <a href="mailto:contact@karegraph.com" class="btn btn-primary">Secure Strategic Call</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-info">
+            <p>&copy; 2026 Karegraph. All rights reserved. Precision Intelligence in Production Environments.</p>
+        </div>
+        <div class="footer-links">
+            <a href="#">Security</a>
+            <a href="#">Architecture Log</a>
+            <a href="#">Network Hub</a>
+        </div>
+    </footer>
+
+    <script>
+        // Configuration Parameters
+        const totalFrames = 100;
+        const frameStart = 1;
+        const imagesFolder = 'images/';
+        const filenamePrefix = 'video_202607131852_';
+        const filenameExtension = '.jpg';
+        
+        const canvas = document.getElementById('animation-canvas');
+        const ctx = canvas.getContext('2d');
+        const imgList = [];
+        let loadedCount = 0;
+        let currentFrameIndex = 1;
+        let targetFrameIndex = 1;
+
+        // Dynamic Name Formatting (Padded to 3 decimals: e.g. 000, 001)
+        function getFrameFilename(index) {
+            const paddedIndex = String(index).padStart(3, '0');
+            return `${imagesFolder}${filenamePrefix}${paddedIndex}${filenameExtension}`;
+        }
+
+        // Initialize Image Preloading Routine
+        function preloadImages() {
+            const loaderBar = document.getElementById('loaderBar');
+            const loaderText = document.getElementById('loaderText');
+
+            for (let i = frameStart; i <= totalFrames; i++) {
+                const img = new Image();
+                img.src = getFrameFilename(i);
+                img.onload = () => {
+                    loadedCount++;
+                    const percent = Math.floor((loadedCount / totalFrames) * 100);
+                    loaderBar.style.width = `${percent}%`;
+                    loaderText.innerText = `Caching Neural Frames: ${percent}%`;
+
+                    if (loadedCount === totalFrames) {
+                        endLoadingPhase();
+                    }
+                };
+                img.onerror = () => {
+                    // Fallback configuration if specific file indices display mismatch
+                    loadedCount++;
+                    if (loadedCount === totalFrames) endLoadingPhase();
+                };
+                imgList.push(img);
+            }
+        }
+
+        function endLoadingPhase() {
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            setTimeout(() => {
+                loader.style.visibility = 'hidden';
+                triggerStatsCounter();
+            }, 800);
+            renderFrame(1);
+        }
+
+        // High Performance Responsive Object-Fit Canvas Rendering
+     // High Performance Responsive Canvas Rendering
+        // High Performance Responsive Canvas Rendering
+        function renderFrame(frameIndex) {
+            // Adjust index because array starts at 0 internally but names start at 1
+            const image = imgList[frameIndex - 1]; 
+            if (!image || !image.complete) return;
+
+            const canvasWidth = window.innerWidth;
+            const canvasHeight = window.innerHeight;
+
+            canvas.width = canvasWidth;
+            canvas.height = canvasHeight;
+
+            const imgWidth = image.width;
+            const imgHeight = image.height;
+
+            const imgRatio = imgWidth / imgHeight;
+            const canvasRatio = canvasWidth / canvasHeight;
+
+            let drawWidth, drawHeight, drawX, drawY;
+
+            // Scaled size layout (0.7 means 70% of original view size)
+            const scale = 0.7; 
+
+            if (canvasRatio > imgRatio) {
+                drawWidth = canvasWidth * scale;
+                drawHeight = (canvasWidth / imgRatio) * scale;
+            } else {
+                drawWidth = (canvasHeight * imgRatio) * scale;
+                drawHeight = canvasHeight * scale;
+            }
+
+            // Centers the scaled image perfectly on the X axis
+            drawX = (canvasWidth - drawWidth) / 2;
+            
+            // Centers it, and then shifts it down by 15% 
+            drawY = ((canvasHeight - drawHeight) / 2) + (drawHeight * 0.15);
+
+            // Draw the actual frame
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+            ctx.drawImage(image, drawX, drawY, drawWidth, drawHeight);
+
+            // --- LEFT SIDE FADE ---
+            // Gradients from black to transparent on the left edge
+            const leftGrad = ctx.createLinearGradient(drawX - 2, 0, drawX + (drawWidth * 0.20), 0);
+            leftGrad.addColorStop(0, 'rgba(5, 5, 5, 1)');
+            leftGrad.addColorStop(1, 'rgba(5, 5, 5, 0)');
+            
+            ctx.fillStyle = leftGrad;
+            ctx.fillRect(drawX - 2, drawY - 2, (drawWidth * 0.20) + 2, drawHeight + 4);
+
+            // --- RIGHT SIDE FADE ---
+            // Gradients from transparent to black on the right edge
+            const rightGrad = ctx.createLinearGradient(drawX + (drawWidth * 0.80), 0, drawX + drawWidth + 2, 0);
+            rightGrad.addColorStop(0, 'rgba(5, 5, 5, 0)');
+            rightGrad.addColorStop(1, 'rgba(5, 5, 5, 1)');
+            
+            ctx.fillStyle = rightGrad;
+            ctx.fillRect(drawX + (drawWidth * 0.80), drawY - 2, (drawWidth * 0.20) + 4, drawHeight + 4);
+        }
+        // Smooth Scroll Interpolation Loop via requestAnimationFrame
+        function smoothAnimationLoop() {
+            if (Math.abs(currentFrameIndex - targetFrameIndex) > 0.01) {
+                // Adjust easing velocity factor for ultra premium scroll feel
+                currentFrameIndex += (targetFrameIndex - currentFrameIndex) * 0.12;
+                renderFrame(Math.min(totalFrames - 1, Math.max(0, Math.round(currentFrameIndex))));
+            }
+            requestAnimationFrame(smoothAnimationLoop);
+        }
+
+        // Calculate Global Page Scroll Position mapping precisely onto Frame Indexes
+        function handlePageScroll() {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
+            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollFraction = maxScroll > 0 ? scrollTop / maxScroll : 0;
+            
+            targetFrameIndex = Math.min(totalFrames - 1, Math.floor(scrollFraction * totalFrames));
+
+            // Navigation style toggling
+            const navbar = document.getElementById('navbar');
+            if (scrollTop > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+
+            // Track Active Menu Highlight Links
+            const sections = document.querySelectorAll('section');
+            const navItems = document.querySelectorAll('.nav-item');
+            let currentActiveSectionId = 'hero';
+
+            sections.forEach(sec => {
+                const top = sec.offsetTop - 150;
+                const height = sec.offsetHeight;
+                if (scrollTop >= top && scrollTop < top + height) {
+                    currentActiveSectionId = sec.getAttribute('id');
+                }
+            });
+
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href') === `#${currentActiveSectionId}`) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        // Dynamic Elements Scroll Reveal Engine
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.15 });
+
+        // Numeric Dashboard Count-Up Animation Functionality
+        function triggerStatsCounter() {
+            const statsNumbers = document.querySelectorAll('.stat-number');
+            statsNumbers.forEach(num => {
+                const target = +num.getAttribute('data-target');
+                let count = 0;
+                const speed = target / 40; 
+                
+                const updateCount = () => {
+                    count += speed;
+                    if (count < target) {
+                        num.innerText = Math.floor(count);
+                        setTimeout(updateCount, 20);
+                    } else {
+                        num.innerText = target;
+                    }
+                };
+                updateCount();
+            });
+        }
+
+        // Interactive Responsive Mobile Menu Controller
+        const menuBtn = document.getElementById('menuBtn');
+        const navLinks = document.getElementById('navLinks');
+        
+        menuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('mobile-active');
+        });
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                navLinks.classList.remove('mobile-active');
+            });
+        });
+
+        // Event Handling Hooks Initialization
+        window.addEventListener('scroll', handlePageScroll);
+        window.addEventListener('resize', () => renderFrame(Math.round(currentFrameIndex)));
+
+        // Fire Execution Routine
+        preloadImages();
+        requestAnimationFrame(smoothAnimationLoop);
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+    </script>
+</body>
+</html>

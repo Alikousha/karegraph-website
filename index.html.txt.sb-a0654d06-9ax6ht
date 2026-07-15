@@ -1,0 +1,260 @@
+کد html سایت رو بهم بده که داخلش جی اس و سی اس اسش هم باشه
+
+
+1- موضوع سایت:
+نمایشگاه ماشین حرفه ای
+
+
+
+2- نام برند:
+AutoAmin
+
+
+3- شعار برند:
+معادل انگلیسی: بهترین تجربه برای بهترین ها
+
+
+4- توضیح کوتاه درباره برند:
+متخصص واردات ماشین های لوکس و درجه 1
+
+
+
+5- نام اولین فریم انیمیشن داخل پوشه images:
+Car_transforming_into_another_car_202605282050 (1)_000.jpg
+
+
+6- نام آخرین فریم انیمیشن داخل پوشه images:
+Car_transforming_into_another_car_202605282050 (1)_079.jpg
+
+
+7- تعداد تقریبی فریم‌ها:
+80 
+
+
+8- سبک کلی سایت:
+Luxury & white
+
+
+9- رنگ اصلی برند:
+golden
+
+
+10- زبان سایت:
+english
+
+
+--------------------------------------------------
+فایلهای تصاویر مربوط به انیمیشن دقیقا در کنار فایل 
+html
+سایت و در پوشه images
+ذخیره شده اند.
+
+بر اساس اطلاعات بالا، یک SINGLE PAGE WEBSITE بسیار حرفه‌ای، سینمایی، مدرن و FULLY RESPONSIVE بساز.
+
+The website must be generated as a COMPLETE HTML file including:
+- HTML
+- CSS
+- JavaScript
+
+NO external frameworks.
+Only pure modern HTML/CSS/JS.
+
+========================
+CORE CONCEPT
+========================
+
+Create an ultra-premium cinematic single-page website with a futuristic luxury design.
+
+The background of the website must use FRAME-BY-FRAME IMAGE SEQUENCE ANIMATION using images from the /images folder.
+
+The animation MUST NOT autoplay.
+
+The animation should move FRAME BY FRAME based on USER SCROLL.
+
+When the user scrolls down:
+- next frame appears
+
+When the user scrolls up:
+- previous frame appears
+
+The animation should feel:
+- cinematic
+- smooth
+- immersive
+- premium
+- high-end
+
+The website should look similar to luxury brands such as:
+- Lamborghini
+- Bugatti
+- Tesla
+- Porsche
+- Apple launch pages
+- Cyberpunk futuristic interfaces
+
+========================
+ANIMATION REQUIREMENTS
+========================
+
+Use:
+- requestAnimationFrame
+- optimized image preloading
+- smooth frame transition
+- mobile optimized scroll handling
+- touch support for mobile swipe
+- performance optimized rendering
+- low-lag implementation
+
+The animation images are located in:
+
+/images/
+
+Start frame:
+[USER_FIRST_FRAME]
+
+End frame:
+[USER_LAST_FRAME]
+
+The JavaScript should automatically generate all frame names dynamically.
+
+========================
+VISUAL STYLE
+========================
+
+The website must include:
+
+- glassmorphism
+- cinematic overlays
+- neon glow effects
+- floating particles
+- soft gradients
+- luxury typography
+- modern shadows
+- parallax effects
+- smooth scrolling
+- animated reveal on scroll
+- cinematic loading screen
+- animated buttons
+- hover effects
+- dynamic lighting
+- futuristic UI panels
+- premium spacing
+- modern responsive layout
+
+The background animation must remain visible behind content.
+
+DO NOT hide the animated background with dark overlays.
+
+Use semi-transparent sections.
+
+========================
+SECTIONS
+========================
+
+Create these sections:
+
+1. HERO SECTION
+- huge cinematic title
+- animated subtitle
+- CTA buttons
+- glowing effects
+- scroll indicator
+
+2. STATS SECTION
+- animated counters
+- premium cards
+
+3. PRODUCTS / SERVICES SECTION
+- luxury cards
+- hover animation
+- futuristic layout
+
+4. FEATURES SECTION
+- icons
+- glass cards
+- smooth hover interactions
+
+5. ABOUT SECTION
+- cinematic typography
+- floating effects
+
+6. GALLERY / SHOWCASE SECTION
+- animated panels
+- responsive grid
+
+7. TESTIMONIALS SECTION
+- animated review cards
+- glowing borders
+
+8. CTA SECTION
+- huge cinematic banner
+- glowing button
+
+9. FOOTER
+- premium dark footer
+- social links
+- contact info
+
+========================
+SCROLL EFFECTS
+========================
+
+Add:
+- parallax scrolling
+- fade-in animation
+- slide-up animation
+- reveal on scroll
+- motion blur feel
+- dynamic opacity changes
+- cinematic transitions
+
+========================
+MOBILE OPTIMIZATION
+========================
+
+The website MUST be:
+- fully responsive
+- mobile optimized
+- tablet optimized
+- smooth on mobile devices
+- touch gesture supported
+
+Optimize:
+- font sizes
+- layout spacing
+- image rendering
+- performance
+
+========================
+PERFORMANCE
+========================
+
+Optimize for:
+- smooth FPS
+- lazy rendering
+- low CPU usage
+- efficient event listeners
+- lightweight rendering
+
+========================
+DESIGN QUALITY
+========================
+
+The final result should feel:
+- extremely premium
+- futuristic
+- cinematic
+- immersive
+- interactive
+- luxury
+- expensive
+- modern
+- visually stunning
+
+The output must be production-quality.
+
+Return ONLY ONE COMPLETE HTML FILE.
+Do not explain anything.
+Do not add markdown explanations.
+Only output the final code.
+
